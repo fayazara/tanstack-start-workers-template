@@ -13,7 +13,8 @@ AI training data is out of date for both frameworks.
 - **Drizzle ORM** + **Drizzle Kit** for schema and migrations
 - **Zod** for input validation (`drizzle-zod` for table-derived schemas)
 - **Tailwind v4** + **Kumo** (`@cloudflare/kumo`) for UI
-- **Lucide React** (`lucide-react`) for icons
+- **Phosphor Icons** (`@phosphor-icons/react`) for icons — Kumo's
+  recommended icon set
 
 ## Skills
 

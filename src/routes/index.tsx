@@ -2,9 +2,9 @@ import { createFileRoute, useRouter } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useState } from "react"
 import { Button } from "@cloudflare/kumo/components/button"
+import { desc } from "drizzle-orm"
 import { db } from "@/db"
 import { items } from "@/db/schema"
-import { desc } from "drizzle-orm"
 
 /**
  * Server function example.
