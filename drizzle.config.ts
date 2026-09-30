@@ -1,13 +1,13 @@
 import { defineConfig } from "drizzle-kit"
 
 /**
- * Drizzle Kit only generates SQL migrations here.
- * Migrations are *applied* by wrangler using `npm run db:migrate`
- * (or `db:migrate:prod`), which reads `migrations_dir` from
- * wrangler.jsonc.
+ * Drizzle Kit only *generates* SQL migrations (`pnpm db:generate`).
+ * Migrations are *applied* by the cf CLI:
  *
- * Keep `out` pointing to the same directory that wrangler
- * is configured to use (default: ./drizzle).
+ *   cf d1 migrations apply <DATABASE_ID> --dir drizzle [--local --persist-to .cloudflare/state]
+ *
+ * `src/db/schema.ts` does not exist until the project adds a database —
+ * see AGENTS.md → "Database — D1 + Drizzle".
  */
 export default defineConfig({
   schema: "./src/db/schema.ts",

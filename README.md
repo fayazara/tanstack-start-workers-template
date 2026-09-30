@@ -1,89 +1,104 @@
 # TanStack Start + Cloudflare Workers Template
 
-A minimal, AI-agent-friendly starter for building full-stack apps on
-Cloudflare Workers with TanStack Start.
+A minimal, agent-first starter for building full-stack apps on Cloudflare
+Workers with TanStack Start and the [`cf` CLI](https://developers.cloudflare.com/cf/).
 
 > [!NOTE]
-> This is a highly opinionated starter kit made specifically for agents.
-
-> [!NOTE]
-> This is a highly opinionated starter kit made specifically for agents and is still in beta; use carefully.
-> This is still in betaaaaa, use carefully! blah blah blah 
+> This is a highly opinionated starter kit made specifically for coding
+> agents (Claude Code, opencode, Codex, …). `cf` and the Cloudflare Vite
+> plugin 2.0 are both in beta, so expect things to move.
 
 **Includes:**
 
-- TanStack Start (RC) on Vite, deployed as a Cloudflare Worker
-- Cloudflare D1 binding wired up via `cloudflare:workers` `env`
-- Drizzle ORM + Drizzle Kit for the schema, wrangler for migrations
+- TanStack Start on Vite, deployed as a Cloudflare Worker
+- `cloudflare.config.ts` — typed config for the `cf` CLI (no `wrangler.jsonc`)
+- **Zero bindings by default** — no database or bucket is created until a
+  project asks for one
+- Drizzle ORM + Drizzle Kit + drizzle-zod installed, ready for D1
 - Example **server function** (`/`) — typed RPC for UI data
-- Example **API route** (`/api/items`) — GET + POST with zod validation
-- Tailwind v4 + shadcn/ui (Button preinstalled)
-- An `AGENTS.md` that documents the patterns AI agents keep getting wrong
+- Example **API route** (`/api/hello`) — GET + POST with Zod validation
+- Tailwind v4 + Kumo (`@cloudflare/kumo`) + Phosphor icons
+- An `AGENTS.md` and skills that teach agents the patterns they get wrong
 
-## First-time setup
+## Setup
 
 ```bash
-# 1. install
-pnpm install   # or npm / yarn
-
-# 2. create your D1 database
-npx wrangler d1 create tanstack-start-workers-template-db
-# copy the printed database_id into wrangler.jsonc
-
-# 3. generate + apply the example migration locally
-npm run db:generate
-npm run db:migrate
-
-# 4. run it
-npm run dev
+npm i -g cf      # once per machine
+pnpm install
+pnpm dev         # http://localhost:3000
 ```
 
-Open http://localhost:3000 and try the curl examples on the page.
+Nothing needs to be created on Cloudflare to run locally. To deploy:
+
+```bash
+cf auth login    # once
+pnpm run deploy
+```
+
+Before the first deploy of a real project, rename `worker.name` in
+`cloudflare.config.ts` and `name` in `package.json`.
+
+## Adding a database, storage, or other bindings
+
+The template ships without bindings on purpose. Ask your agent:
+
+> add a D1 database with a `posts` table
+
+> add an R2 bucket for file uploads
+
+`AGENTS.md` and the skills in `.agents/skills/` give it the exact steps:
+create the resource with `cf`, declare it in `cloudflare.config.ts`, set up
+Drizzle, generate and apply migrations.
 
 ## Scripts
 
-| script               | what it does                                           |
-| -------------------- | ------------------------------------------------------ |
-| `dev`                | Vite dev server with the Cloudflare plugin + local D1 (runs `db:migrate` first via `predev`) |
-| `build`              | Production build                                       |
-| `preview`            | Build + serve via `vite preview`                       |
-| `deploy`             | Build + `wrangler deploy`                              |
-| `cf-typegen`         | Regenerate `worker-configuration.d.ts` from wrangler   |
-| `db:generate`        | Generate SQL migrations from `src/db/schema.ts`        |
-| `db:migrate`         | Apply migrations to **local** D1                       |
-| `db:migrate:prod`    | Apply migrations to **remote** D1                      |
-| `db:studio`          | Open Drizzle Studio                                    |
+| script        | what it does                                              |
+| ------------- | --------------------------------------------------------- |
+| `dev`         | `cf dev` — Vite dev server on workerd, port 3000           |
+| `build`       | `cf build` — production build into `.cloudflare/output/`   |
+| `deploy`      | `cf deploy` — build, upload and deploy (`pnpm run deploy`) |
+| `typecheck`   | Regenerate binding types, then `tsc`                       |
+| `cf-typegen`  | `cf workers types` → `.cloudflare/types/index.d.ts`        |
+| `db:generate` | Generate SQL migrations from `src/db/schema.ts`            |
+| `format`      | Prettier                                                   |
 
 ## Project layout
 
 ```
 src/
-  db/
-    schema.ts          # drizzle tables + drizzle-zod schemas
-    index.ts           # drizzle client (uses env.DB)
   routes/
     __root.tsx
     index.tsx          # server function example
     api/
-      items.ts         # API route (GET + POST)
-  components/ui/       # shadcn components
-  lib/utils.ts
-drizzle/               # generated SQL migrations
-wrangler.jsonc         # bindings + Worker config
-drizzle.config.ts      # drizzle-kit config
+      hello.ts         # API route (GET + POST)
+cloudflare.config.ts   # Worker config + bindings (read by cf)
+vite.config.ts         # plugins, dev port, source maps
+drizzle.config.ts      # drizzle-kit config (used once a DB is added)
 AGENTS.md              # read this if you're an AI agent
+.agents/skills/        # step-by-step recipes for agents
+```
+
+## Cloudflare docs for agents
+
+`AGENTS.md` tells agents to look Cloudflare things up rather than guess:
+first through the [Cloudflare Docs MCP server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/)
+if it is installed, otherwise by fetching Markdown from
+`https://developers.cloudflare.com/`. To install the MCP server:
+
+```json
+{
+  "mcpServers": {
+    "cloudflare-docs": {
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    }
+  }
+}
 ```
 
 ## Why AGENTS.md?
 
-TanStack Start and the Workers Vite plugin moved fast over 2025. Most LLMs
-have stale training data — they'll generate old APIs like
-`createServerFileRoute`, try to mount a Hono app inside the Worker entry,
-or pass `env` around as a parameter. `AGENTS.md` documents what currently
-works so an AI agent reading it gets the right patterns on the first try.
-
-## Adding shadcn components
-
-```bash
-npx shadcn@latest add <component>
-```
+TanStack Start, the Workers Vite plugin and the `cf` CLI all moved faster
+than LLM training data. Without guidance, agents generate old APIs like
+`createServerFileRoute`, mount a Hono app inside the Worker entry, write a
+`wrangler.jsonc`, or pass `env` around as a parameter. `AGENTS.md` documents
+what currently works so an agent gets the right pattern on the first try.

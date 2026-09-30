@@ -63,23 +63,25 @@ Key rules:
 
 ### 3. Access bindings (D1, R2, etc.)
 
-Import from `cloudflare:workers` at the top of the file:
+This template ships with **no bindings**. If the route needs storage, add
+the binding first (`add-binding` skill) or set up the database
+(`new-db-table` skill). Once a binding exists, import `env` at the top of
+the file:
 
 ```ts
 import { env } from "cloudflare:workers"
 
 // then in a handler:
-const rows = await env.DB.prepare("SELECT 1").all()
 const object = await env.STORAGE.get("key")
 ```
 
-Or use the Drizzle wrapper for D1:
+For D1, use the Drizzle client rather than `env.DB` directly:
 
 ```ts
 import { db } from "@/db"
-import { items } from "@/db/schema"
+import { posts } from "@/db/schema"
 
-const rows = await db.select().from(items).all()
+const rows = await db.select().from(posts).all()
 ```
 
 ### 4. Validate input
@@ -105,7 +107,7 @@ POST: async ({ request }) => {
   if (!parsed.success) {
     return Response.json(
       { error: "Validation failed", issues: parsed.error.issues },
-      { status: 400 },
+      { status: 400 }
     )
   }
 
@@ -117,17 +119,28 @@ If the data maps to a DB table, prefer `drizzle-zod`:
 
 ```ts
 import { createInsertSchema } from "drizzle-zod"
-import { items } from "@/db/schema"
+import { posts } from "@/db/schema"
 
-const insertSchema = createInsertSchema(items, {
+const insertSchema = createInsertSchema(posts, {
   title: (s) => s.min(1).max(200),
-}).pick({ title: true, description: true })
+}).pick({ title: true, body: true })
 ```
 
-### 5. Reference examples in this template
+### 5. Verify
 
-- **D1 CRUD**: `src/routes/api/items.ts` -- GET list, POST with validation
-- **R2 files**: `src/routes/api/files.ts` -- GET/PUT/DELETE with key param
+```bash
+pnpm typecheck
+pnpm dev
+curl -i http://localhost:3000/api/your-path
+```
+
+The dev server regenerates `src/routeTree.gen.ts` when you add the file —
+never edit that file by hand.
+
+### 6. Reference example in this template
+
+- `src/routes/api/hello.ts` — GET with a query param, POST with Zod
+  validation
 
 ### Common mistakes to avoid
 
@@ -136,3 +149,5 @@ const insertSchema = createInsertSchema(items, {
 - **Wrong**: Passing `env` as a function argument -- import it directly.
 - **Wrong**: Adding a `component` export to a pure API route file.
 - **Wrong**: Forgetting the route string must match the file path.
+- **Wrong**: Reading `env.DB` / `env.STORAGE` before that binding has been
+  added to `cloudflare.config.ts`.

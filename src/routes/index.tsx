@@ -1,61 +1,59 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useState } from "react"
 import { Button } from "@cloudflare/kumo/components/button"
-import { desc } from "drizzle-orm"
-import { db } from "@/db"
-import { items } from "@/db/schema"
 
 /**
  * Server function example.
  *
  * `createServerFn` is a typed RPC between client and server, called as
- * `getItems()` from anywhere (loader, event handler, effect). It runs
+ * `getServerInfo()` from anywhere (loader, event handler, effect). It runs
  * on the Worker.
  *
  * Prefer server functions for:
  *  - data this app's own UI consumes
  *  - end-to-end typed payloads (no hand-written fetch)
  *
- * Prefer API routes (see src/routes/api/items.ts) for:
+ * Prefer API routes (see src/routes/api/hello.ts) for:
  *  - external/3rd-party HTTP callers (curl, mobile, webhooks)
  *  - things that need a stable URL + verb
  */
-const getItems = createServerFn().handler(async () => {
-  return await db.select().from(items).orderBy(desc(items.createdAt)).all()
+const getServerInfo = createServerFn().handler(() => {
+  return {
+    // "Cloudflare-Workers" when running on workerd (dev and production).
+    runtime: navigator.userAgent,
+    renderedAt: new Date().toISOString(),
+  }
 })
 
 export const Route = createFileRoute("/")({
-  loader: () => getItems(),
+  loader: () => getServerInfo(),
   component: App,
 })
 
 function App() {
   const data = Route.useLoaderData()
-  const router = useRouter()
   const [isPending, setIsPending] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function addItem() {
+  async function callApi() {
     setIsPending(true)
     setError(null)
     try {
-      const res = await fetch("/api/items", {
+      const res = await fetch("/api/hello", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          title: `Item ${new Date().toLocaleTimeString()}`,
-          description: "Created from the home page",
-        }),
+        body: JSON.stringify({ name: "TanStack Start" }),
       })
+      const body = (await res.json().catch(() => null)) as {
+        message?: string
+        error?: string
+      } | null
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as {
-          error?: string
-        } | null
         throw new Error(body?.error ?? `Request failed: ${res.status}`)
       }
-      // Refresh the loader so the new item shows up.
-      await router.invalidate()
+      setMessage(body?.message ?? null)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error")
     } finally {
@@ -69,20 +67,21 @@ function App() {
         <div>
           <h1 className="font-medium">TanStack Start + Cloudflare Workers</h1>
           <p>
-            D1 + Drizzle is wired up. {data.length} item(s) in the database.
+            Rendered on <span className="font-medium">{data.runtime}</span> at{" "}
+            {data.renderedAt}.
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
           <p className="font-medium">Try it:</p>
-          <pre className="rounded bg-gray-100 p-2 text-xs dark:bg-gray-800">
+          <pre className="rounded bg-gray-100 p-2 text-xs dark:bg-gray-800 dark:text-white">
             {`# read
-curl http://localhost:3000/api/items
+curl http://localhost:3000/api/hello?name=you
 
 # write
-curl -X POST http://localhost:3000/api/items \\
+curl -X POST http://localhost:3000/api/hello \\
   -H 'content-type: application/json' \\
-  -d '{"title":"hello","description":"world"}'`}
+  -d '{"name":"you"}'`}
           </pre>
         </div>
 
@@ -90,32 +89,21 @@ curl -X POST http://localhost:3000/api/items \\
           <div className="flex flex-wrap gap-2">
             <Button
               variant="primary"
-              onClick={addItem}
+              onClick={callApi}
               disabled={isPending}
               loading={isPending}
             >
-              {isPending ? "Adding..." : "Add item to D1"}
+              {isPending ? "Calling..." : "Call the API route"}
             </Button>
           </div>
+          {message ? <p className="text-xs">{message}</p> : null}
           {error ? <p className="text-xs text-red-600">{error}</p> : null}
         </div>
 
-        {data.length > 0 ? (
-          <ul className="flex flex-col gap-1">
-            {data.map((item) => (
-              <li key={item.id} className="border-b py-1">
-                <span className="font-medium">{item.title}</span>
-                {item.description ? (
-                  <span className="text-gray-500"> — {item.description}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-gray-500">
-            No items yet. Click the button above to add one.
-          </p>
-        )}
+        <p className="text-xs text-gray-500">
+          No database or storage is provisioned yet. Ask your agent to add D1,
+          R2 or KV when you need it — AGENTS.md has the steps.
+        </p>
       </div>
     </div>
   )
