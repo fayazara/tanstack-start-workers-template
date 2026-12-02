@@ -6,7 +6,7 @@ Workers with TanStack Start and the [`cf` CLI](https://developers.cloudflare.com
 > [!NOTE]
 > This is a highly opinionated starter kit made specifically for coding
 > agents (Claude Code, opencode, Codex, …). `cf` and the Cloudflare Vite
-> plugin 2.0 are both in beta, so expect things to move.
+> plugin 2.0 are both pre-release, so expect things to move.
 
 **Includes:**
 
@@ -17,7 +17,7 @@ Workers with TanStack Start and the [`cf` CLI](https://developers.cloudflare.com
 - Drizzle ORM + Drizzle Kit + drizzle-zod installed, ready for D1
 - Example **server function** (`/`) — typed RPC for UI data
 - Example **API route** (`/api/hello`) — GET + POST with Zod validation
-- Tailwind v4 + Kumo (`@cloudflare/kumo`) + Phosphor icons
+- Tailwind v4 + Kumo (`@cloudflare/kumo`) + Hugeicons (free set)
 - An `AGENTS.md` and skills that teach agents the patterns they get wrong
 
 ## Setup

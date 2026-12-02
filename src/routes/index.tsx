@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { useState } from "react"
 import { Button } from "@cloudflare/kumo/components/button"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { SentIcon } from "@hugeicons/core-free-icons"
 
 /**
  * Server function example.
@@ -92,6 +94,7 @@ curl -X POST http://localhost:3000/api/hello \\
               onClick={callApi}
               disabled={isPending}
               loading={isPending}
+              icon={<HugeiconsIcon icon={SentIcon} className="size-4" />}
             >
               {isPending ? "Calling..." : "Call the API route"}
             </Button>

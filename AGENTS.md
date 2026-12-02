@@ -12,14 +12,16 @@ TanStack Start, for Workers, and especially for the `cf` CLI.
 - **`cf` CLI** for dev, build, deploy and every Cloudflare resource — it is
   the successor to Wrangler. This project has **no `wrangler.jsonc`**.
 - **`cloudflare.config.ts`** — typed project config (replaces `wrangler.jsonc`)
-- **Cloudflare Vite plugin 2.0 beta** (`@cloudflare/vite-plugin`) — runs the
+- **Cloudflare Vite plugin 2.0 RC** (`@cloudflare/vite-plugin`) — runs the
   app on workerd in dev, same as production
 - **Drizzle ORM** + **Drizzle Kit** — installed and ready; used with D1 once
   a database is added
 - **Zod** for input validation (`drizzle-zod` for table-derived schemas)
 - **Tailwind v4** + **Kumo** (`@cloudflare/kumo`) for UI
-- **Phosphor Icons** (`@phosphor-icons/react`) — Kumo's recommended icon set
-- **pnpm** as the package manager
+- **Hugeicons** (`@hugeicons/react` + `@hugeicons/core-free-icons`) — the
+  icon set (see "Icons" below)
+- **Vitest** + Testing Library for tests (see "Testing" below)
+- **pnpm** as the package manager (pinned via `packageManager`)
 
 ## Rules that matter most
 
@@ -99,6 +101,8 @@ pnpm run deploy  # cf deploy — build + upload + deploy
 pnpm typecheck   # regenerate binding types, then tsc
 pnpm cf-typegen  # cf workers types → .cloudflare/types/index.d.ts
 pnpm db:generate # drizzle-kit generate (after a schema exists)
+pnpm test        # vitest run
+pnpm lint        # eslint
 pnpm format      # prettier
 ```
 
@@ -307,6 +311,61 @@ Validate every request body with Zod's `.safeParse(...)`: parse JSON, return
 canonical POST pattern. For data that maps to a table, derive the schema
 with `drizzle-zod` (`createInsertSchema(table).pick({...})`) instead of
 writing it by hand.
+
+## Icons
+
+Use **Hugeicons** (free set) for every icon. Render icons through the
+`HugeiconsIcon` wrapper and import icon data from `@hugeicons/core-free-icons`:
+
+```tsx
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Home01Icon } from "@hugeicons/core-free-icons"
+
+export function HomeLink() {
+  return (
+    <HugeiconsIcon
+      icon={Home01Icon}
+      size={20}
+      color="currentColor"
+      strokeWidth={1.5}
+    />
+  )
+}
+```
+
+- Icons are data objects, not components: never write `<Home01Icon />`.
+- Icon names are PascalCase with a numeric variant and an `Icon` suffix
+  (`Search01Icon`, `Settings02Icon`, `Delete02Icon`). Don't guess a name.
+  Check that it exists by searching
+  `node_modules/@hugeicons/core-free-icons/dist/types/index.d.ts`, or browse
+  https://hugeicons.com/icons (filter to free).
+- Use only `@hugeicons/core-free-icons`. The `@hugeicons-pro/*` packages need
+  a paid license and won't install.
+- Leave `color="currentColor"` so icons pick up the Tailwind text color. Set
+  size with `size`, or with `className="size-4"`.
+- Kumo components with an `icon` prop take a React element, so pass a
+  Hugeicons element:
+  `<Button icon={<HugeiconsIcon icon={SentIcon} className="size-4" />}>`.
+  See `src/routes/index.tsx`.
+- Don't add another icon library.
+
+## Testing
+
+```bash
+pnpm test        # vitest run
+```
+
+- Tests use `vitest.config.ts`, not `vite.config.ts`. The Cloudflare plugin
+  in `vite.config.ts` crashes Vitest, so the test config leaves it out. Don't
+  add it back.
+- Tests run in Node with jsdom, not workerd. Code that imports
+  `cloudflare:workers` can't run in a test. Keep binding access thin and test
+  the logic around it.
+- Put tests next to the code as `*.test.ts(x)`. Inside `src/routes/`, start
+  the file name with `-` (for example `-hello.test.ts`) so the router doesn't
+  treat it as a route.
+- API route handlers take a Web `Request` and return a `Response`, so call
+  them directly. See `src/routes/api/-hello.test.ts`.
 
 ## Skills
 
