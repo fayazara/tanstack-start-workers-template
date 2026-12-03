@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "emil-design-eng": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "make-interfaces-feel-better": {
+      "commit": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
+      "computedHash": "076aa566b86b44e1691a4167ea88a85d6853c5f2eb00c39cc719ce5fa21d0731",
+      "skillPath": "skills/make-interfaces-feel-better/SKILL.md",
+      "source": "jakubkrehel/make-interfaces-feel-better",
+      "sourceType": "github"
+    },
+    "transitions-dev": {
+      "commit": "0216a76779c8832d94ccc70de281a8314280a74a",
+      "computedHash": "3da9b87265d94b37fca852a836973be40e474dcf9b3063684dbc0282aed6080e",
+      "skillPath": "skills/transitions-dev/SKILL.md",
+      "source": "Jakubantalik/transitions.dev",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
